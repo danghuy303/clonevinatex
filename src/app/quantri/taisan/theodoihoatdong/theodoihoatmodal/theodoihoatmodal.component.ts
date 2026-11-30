@@ -118,6 +118,7 @@ export class TheodoihoatmodalComponent implements OnInit {
             ...ele,
             listCongViec: listCongViecClean,
             IdSanLuong: firstCv.IdSanLuong || ele.IdSanLuong,
+            NoiDung: firstCv.NoiDung ?? ele.NoiDung,
             DonViTinh_SanLuong: firstCv.DonViTinh_SanLuong || ele.DonViTinh_SanLuong,
             DonViTinh: firstCv.DonViTinh || ele.DonViTinh,
             DinhMuc: firstCv.DinhMuc !== undefined ? firstCv.DinhMuc : ele.DinhMuc,
@@ -421,9 +422,10 @@ deleteCongViec(item: any, index: number) {
 
     // If listCongViec is empty, migrate from root ele if it has job fields
     if (ele.listCongViec.length === 0) {
-      if (ele.IdSanLuong || ele.ThucTe || ele.DonGia || ele.NguoiVanHanh || parentTuGio || parentDenGio) {
+      if (ele.IdSanLuong || ele.NoiDung || ele.ThucTe || ele.DonGia || ele.NguoiVanHanh || parentTuGio || parentDenGio) {
         ele.listCongViec.push({
           IdSanLuong: ele.IdSanLuong,
+          NoiDung: ele.NoiDung,
           DonViTinh_SanLuong: ele.DonViTinh_SanLuong || ele.DonViTinh,
           DonViTinh: ele.DonViTinh_SanLuong || ele.DonViTinh,
           DinhMuc: ele.DinhMuc,
@@ -499,12 +501,13 @@ getSanLuongDropdownForAsset(item: any) {
 
       if (Array.isArray(item.listCongViec)) {
         item.listCongViec.forEach((cv: any) => {
-          if (!cv.IdSanLuong && list.length === 1) {
+          if (!cv.IdSanLuong && list.length === 1 && this.quyTrinh.isKetThuc !== true) {
             cv.IdSanLuong = list[0].Id;
           }
           if (cv.IdSanLuong) {
             const selected = list.find((x: any) => x.Id === cv.IdSanLuong);
             if (selected) {
+              cv.NoiDung = cv.NoiDung ?? selected.Ten;
               cv.SanLuong = selected.SanLuong || 0;
               cv.DonViTinh_SanLuong = selected.DonViTinh_SanLuong || selected.DonViTinh || cv.DonViTinh_SanLuong || cv.DonViTinh || '';
               cv.DonViTinh = cv.DonViTinh_SanLuong;
@@ -517,11 +520,18 @@ getSanLuongDropdownForAsset(item: any) {
     });
 }
 
+    hienThiNoiDungDaKetThuc(cv: any, item: any): boolean {
+      return this.quyTrinh.isKetThuc === true &&
+        Array.isArray(item.rawSanLuongList) &&
+        !item.rawSanLuongList.some((sanLuong: any) => sanLuong.Id === cv.IdSanLuong);
+    }
+
     onChangeSanLuong(cv: any, item ?: any) {
       const parent = item || this.quyTrinh?.listTaiSan?.find((x: any) => x.listCongViec?.includes(cv));
       if (parent?.rawSanLuongList && cv?.IdSanLuong) {
         const selected = parent.rawSanLuongList.find((x: any) => x.Id === cv.IdSanLuong);
         if (selected) {
+          cv.NoiDung = selected.Ten;
           cv.SanLuong = selected.SanLuong || 0;
           cv.DonViTinh_SanLuong = selected.DonViTinh_SanLuong || selected.DonViTinh || '';
           cv.DonViTinh = cv.DonViTinh_SanLuong;
@@ -531,6 +541,7 @@ getSanLuongDropdownForAsset(item: any) {
           cv.TendmLoaiNhienLieu = selected.TendmLoaiNhienLieu;
         }
       } else if (cv) {
+        cv.NoiDung = '';
         cv.SanLuong = 0;
         cv.DonViTinh_SanLuong = '';
         cv.DonViTinh = '';

@@ -139,10 +139,14 @@
                         </td>
                         <!-- Nội dung công việc -->
                         <td>
-                            <p-dropdown [filter]="true" [options]="item.listSanLuongDropdown" appendTo="body"
-                                placeholder="Chọn công việc" [showClear]="true" styleClass="p-inputtext-sm"
-                                [(ngModel)]="cv.IdSanLuong" (ngModelChange)="onChangeSanLuong(cv, item)"
-                                [style]="{'width': '100%'}"></p-dropdown>
+                            <span *ngIf="hienThiNoiDungDaKetThuc(cv, item); else chonCongViec"
+                                class="text-danger">{{cv.NoiDung}}</span>
+                            <ng-template #chonCongViec>
+                                <p-dropdown [filter]="true" [options]="item.listSanLuongDropdown" appendTo="body"
+                                    placeholder="Chọn công việc" [showClear]="true" styleClass="p-inputtext-sm"
+                                    [ngModel]="cv.IdSanLuong" (ngModelChange)="cv.IdSanLuong = $event; onChangeSanLuong(cv, item)"
+                                    [style]="{'width': '100%'}"></p-dropdown>
+                            </ng-template>
                         </td>
                         <!-- ĐVT -->
                         <td class="text-center">
