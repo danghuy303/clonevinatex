@@ -1394,6 +1394,12 @@ export class TaisanService {
   GetLisChiPhiSuaChuaPhuongTien(data) {
     return this.http.post(`${API.TaiSanBaoCao}GetLisChiPhiSuaChuaPhuongTien`, data, httpOptions);
   }
+  GetListChiTietChiPhiSuaChua(data) {
+    return this.http.post(`${API.TaiSanBaoCao}GetListChiTietChiPhiSuaChua`, data, httpOptions);
+  }
+  ExportChiTietChiPhiSuaChua(data) {
+    return this.http.post(`${API.TaiSanBaoCao}ExportChiTietChiPhiSuaChua`, data, httpOptions);
+  }
   GetListBaoCaoThanhLy(data) {
     return this.http.post(`${API.TaiSanBaoCao}GetListBaoCaoThanhLy`, data, httpOptions);
   }

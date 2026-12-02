@@ -151,6 +151,23 @@ export class ModaldenghixulisucoComponent implements OnInit {
         return vt.IdVatTuThayThe || vt.IdVatTuCanThayThe || vt.IdVatTu || vt.IddmItem || vt.TenTaiSan || vt.Id || '';
     }
 
+    refreshListVatTu() {
+        const tasks = this.item.listTaiSan || [];
+        const hasNormal = tasks.some(ts => Array.isArray(ts.listVatTu));
+        const hasOther = tasks.some(ts => Array.isArray(ts.listVatTuKhac));
+        if (hasNormal) this.item.listVatTu = tasks.reduce((rows, ts) => rows.concat(ts.listVatTu || []), []);
+        if (hasOther) this.item.listVatTuKhac = tasks.reduce((rows, ts) => rows.concat(ts.listVatTuKhac || []), []);
+        // These are the source objects, including separate rows for identical IDs in different tasks.
+        this.listVatTu = [...(this.item.listVatTu || []), ...(this.item.listVatTuKhac || [])];
+    }
+
+    normalizeVatTuKhac(vt: any) {
+        vt.TenTaiSan = vt.TenTaiSan || vt.TenVatTu || vt.Ten || '';
+        vt.DonGia = vt.DonGia ?? vt.GiaTri ?? vt.NguyenGia ?? 0;
+        vt.GiaTri = vt.DonGia;
+        vt.VAT = vt.VAT ?? 0;
+    }
+
     resolveDonGia(vt: any, fallbackVt?: any, dmVt?: any): number {
         const candidates = [
             fallbackVt?.DonGia,
@@ -180,6 +197,8 @@ export class ModaldenghixulisucoComponent implements OnInit {
         this.item.listNhienLieu = this.item.listNhienLieu ? this.item.listNhienLieu : [];
         this.item.listNhanCong = this.item.listNhanCong ? this.item.listNhanCong : [];
         this.item.listVatTu = this.item.listVatTu ? this.item.listVatTu : [];
+        this.item.listVatTuKhac = this.item.listVatTuKhac || [];
+        this.item.listVatTuKhac.forEach(vt => this.normalizeVatTuKhac(vt));
 
         this.item.listNhienLieu.forEach(ele => {
             if (ele.VAT === undefined || ele.VAT === null) ele.VAT = 0;
@@ -200,11 +219,12 @@ export class ModaldenghixulisucoComponent implements OnInit {
             }
             if (ele.VAT === undefined || ele.VAT === null) ele.VAT = 0;
             const dmVt = (this.listVatTuThayTheDeep || []).find(d => this.getVatTuKey(d) === this.getVatTuKey(ele));
-            ele.DonGia = this.resolveDonGia(ele, null, dmVt);
+            ele.DonGia = ele.DonGia ?? this.resolveDonGia(ele, null, dmVt);
             ele.GiaTri = ele.DonGia;
         });
 
         this.item.listTaiSan.forEach(ts => {
+            (ts.listVatTuKhac || []).forEach(vt => this.normalizeVatTuKhac(vt));
             if (Array.isArray(ts.listVatTu)) {
                 ts.listVatTu.forEach(vt => {
                     const idVatTu = vt.IdVatTuThayThe || vt.IdVatTuCanThayThe || vt.IdVatTu;
@@ -215,65 +235,31 @@ export class ModaldenghixulisucoComponent implements OnInit {
                     const key = this.getVatTuKey(vt);
                     const existing = this.item.listVatTu.find(m => this.getVatTuKey(m) === key);
                     const dmVt = (this.listVatTuThayTheDeep || []).find(d => this.getVatTuKey(d) === key);
-                    vt.DonGia = this.resolveDonGia(vt, existing, dmVt);
+                    vt.DonGia = vt.DonGia ?? this.resolveDonGia(vt, existing, dmVt);
                     vt.GiaTri = vt.DonGia;
-                    if (vt.VAT === undefined || vt.VAT === null || vt.VAT === 0) {
+                    if (vt.VAT === undefined || vt.VAT === null) {
                         vt.VAT = existing?.VAT ?? vt.VAT ?? 0;
-                    }
-                    if (existing && (!existing.DonGia || existing.DonGia === 0) && vt.DonGia) {
-                        existing.DonGia = vt.DonGia;
-                        existing.GiaTri = vt.DonGia;
                     }
                 });
             }
         });
+        this.refreshListVatTu();
     }
 
     syncVatTuToTaiSan() {
-        if (Array.isArray(this.item.listVatTu)) {
-            this.item.listVatTu.forEach(ele => {
-                const idVatTu = ele.IdVatTuThayThe || ele.IdVatTuCanThayThe || ele.IdVatTu;
-                if (idVatTu) {
-                    ele.IdVatTuThayThe = ele.IdVatTuThayThe || idVatTu;
-                    ele.IdVatTuCanThayThe = ele.IdVatTuCanThayThe || idVatTu;
-                }
-                ele.DonGia = ele.DonGia ?? ele.GiaTri ?? 0;
-                ele.GiaTri = ele.DonGia;
-                if (ele.VAT === undefined || ele.VAT === null) ele.VAT = 0;
+        this.refreshListVatTu();
+        this.listVatTu.forEach(vt => {
+            vt.DonGia = vt.DonGia ?? vt.GiaTri ?? 0;
+            vt.GiaTri = vt.DonGia;
+            vt.VAT = vt.VAT ?? 0;
+        });
+        ['listNhienLieu', 'listNhanCong'].forEach(prop => {
+            (this.item[prop] || []).forEach(row => {
+                row.DonGia = row.DonGia ?? row.GiaTri ?? 0;
+                row.GiaTri = row.DonGia;
+                row.VAT = row.VAT ?? 0;
             });
-        }
-        if (Array.isArray(this.item.listNhienLieu)) {
-            this.item.listNhienLieu.forEach(ele => {
-                ele.DonGia = ele.DonGia ?? ele.GiaTri ?? 0;
-                ele.GiaTri = ele.DonGia;
-                if (ele.VAT === undefined || ele.VAT === null) ele.VAT = 0;
-            });
-        }
-        if (Array.isArray(this.item.listNhanCong)) {
-            this.item.listNhanCong.forEach(ele => {
-                ele.DonGia = ele.DonGia ?? ele.GiaTri ?? 0;
-                ele.GiaTri = ele.DonGia;
-                if (ele.VAT === undefined || ele.VAT === null) ele.VAT = 0;
-            });
-        }
-        if (Array.isArray(this.item.listTaiSan)) {
-            this.item.listTaiSan.forEach(ts => {
-                if (Array.isArray(ts.listVatTu)) {
-                    ts.listVatTu.forEach(vt => {
-                        const key = this.getVatTuKey(vt);
-                        const matched = (this.item.listVatTu || []).find(m => this.getVatTuKey(m) === key);
-                        if (matched) {
-                            vt.DonGia = matched.DonGia;
-                            vt.GiaTri = matched.DonGia;
-                            vt.VAT = matched.VAT ?? 0;
-                            if (matched.SoLuong !== undefined && matched.SoLuong !== null) {
-                                vt.SoLuong = matched.SoLuong;
-                            }
-                        }
-                    });
-                }
-            });
-        }
+        });
     }
 
     setData() {
@@ -570,8 +556,11 @@ export class ModaldenghixulisucoComponent implements OnInit {
         modalRef.componentInstance.title = 'Chọn vật tư thay thế';
         modalRef.componentInstance.IdTaiSan = this.item.IdTaiSan;
         modalRef.componentInstance.listVatTu = data.listVatTu ? JSON.parse(JSON.stringify(data.listVatTu)) : [];
+        modalRef.componentInstance.listVatTuKhac = JSON.parse(JSON.stringify(data.listVatTuKhac || []));
         modalRef.result.then(res => {
-            data.listVatTu = JSON.parse(JSON.stringify(res));
+            data.listVatTu = JSON.parse(JSON.stringify(res.listVatTu));
+            data.listVatTuKhac = JSON.parse(JSON.stringify(res.listVatTuKhac));
+            this.ChangeTab({ index: 1 });
             this.normalizeItemData();
         })
     }
@@ -586,58 +575,9 @@ export class ModaldenghixulisucoComponent implements OnInit {
     }
 
     ChangeTab(e) {
-        let listVatTuThayThe = [];
+        this.syncVatTuToTaiSan();
         if (e.index === 1) {
-            this.isDeXuat = this.item.listTaiSan.every(ele => ele.IsXuLy);
-            const existingVatTu = Array.isArray(this.item.listVatTu) ? [...this.item.listVatTu] : [];
-            let arr = (this.item.listTaiSan || []).filter(ele => {
-                if (!this.listNoiDungVatTuDeep || !this.listNoiDungVatTuDeep.length) {
-                    return Array.isArray(ele?.listVatTu) && ele.listVatTu.length > 0;
-                }
-                return this.listNoiDungVatTuDeep.find(obj => obj.Id === ele?.IddmCongViecThucHien)?.Ma === 'THAYTHE';
-            });
-            arr.forEach(obj => {
-                if (Array.isArray(obj.listVatTu)) {
-                    listVatTuThayThe = [...obj.listVatTu, ...listVatTuThayThe];
-                }
-            });
-            const uniqueVatTu = [...listVatTuThayThe].filter(
-                (value, index, self) => self.findIndex((m) => this.getVatTuKey(m) === this.getVatTuKey(value)) === index,
-            );
-            if (uniqueVatTu.length > 0 || arr.length > 0) {
-                this.item.listVatTu = uniqueVatTu.map(vt => {
-                    const key = this.getVatTuKey(vt);
-                    const existing = existingVatTu.find(m => this.getVatTuKey(m) === key);
-                    const dmVt = (this.listVatTuThayTheDeep || []).find(d => this.getVatTuKey(d) === key);
-                    const idVatTu = vt.IdVatTuThayThe || vt.IdVatTuCanThayThe || existing?.IdVatTuThayThe || existing?.IdVatTuCanThayThe;
-                    const donGia = this.resolveDonGia(vt, existing, dmVt);
-                    return {
-                        ...(existing || {}),
-                        ...vt,
-                        Id: existing?.Id || vt.Id || '',
-                        IdVatTuThayThe: idVatTu || vt.IdVatTuThayThe,
-                        IdVatTuCanThayThe: idVatTu || vt.IdVatTuCanThayThe,
-                        TenTaiSan: vt.TenTaiSan || existing?.TenTaiSan || dmVt?.TenTaiSan || '',
-                        SoLuong: vt.SoLuong ?? existing?.SoLuong ?? 0,
-                        DonGia: donGia,
-                        GiaTri: donGia,
-                        VAT: existing?.VAT ?? vt.VAT ?? 0
-                    };
-                });
-            } else {
-                this.item.listVatTu = existingVatTu.map(ele => {
-                    const dmVt = (this.listVatTuThayTheDeep || []).find(d => this.getVatTuKey(d) === this.getVatTuKey(ele));
-                    const donGia = this.resolveDonGia(ele, null, dmVt);
-                    return {
-                        ...ele,
-                        DonGia: donGia,
-                        GiaTri: donGia,
-                        VAT: ele.VAT ?? 0
-                    };
-                });
-            }
-        } else {
-            this.syncVatTuToTaiSan();
+            this.isDeXuat = (this.item.listTaiSan || []).every(ele => ele.IsXuLy);
         }
     }
 

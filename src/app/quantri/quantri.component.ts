@@ -711,7 +711,7 @@ export class QuantriComponent implements OnInit, OnDestroy {
             },
           },
           {
-            label: "Tổng hợp chi phí sửa chữa",
+            label: "Theo dõi chi phí sửa chữa",
             routerLink: "/quantri/quantritaisan/tonghopchiphisua",
             styleClass: "menu-item-report",
             command: () => {
@@ -3848,7 +3848,7 @@ export class QuantriComponent implements OnInit, OnDestroy {
             },
           },
           {
-            label: "Tổng hợp chi phí sửa chữa",
+            label: "Theo dõi chi phí sửa chữa",
             routerLink: "/quantri/quantritaisan/tonghopchiphisua",
             command: () => {
               this.close();

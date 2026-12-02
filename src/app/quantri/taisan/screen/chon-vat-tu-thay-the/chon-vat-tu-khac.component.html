@@ -1,0 +1,25 @@
+<div class="modal-header"><h5 class="modal-title">Chọn vật tư khác</h5></div>
+<div class="modal-body">
+    <div class="p-d-flex p-mb-3">
+        <button pButton type="button" label="Quay lại" class="p-button-sm p-mr-2" (click)="activeModal.dismiss('close')"></button>
+        <button pButton type="button" label="Chấp nhận" class="p-button-sm" [disabled]="selected.size === 0" (click)="ChapNhan()"></button>
+    </div>
+    <div class="p-d-flex p-mb-3">
+        <input pInputText class="p-inputtext-sm p-mr-2" placeholder="Tìm kiếm vật tư" [(ngModel)]="keyword" (keyup.enter)="search()">
+        <button pButton type="button" icon="pi pi-search" class="p-button-sm" pTooltip="Tìm kiếm" (click)="search()"></button>
+    </div>
+    <p-table [value]="listVatTu" [loading]="loading" styleClass="p-datatable-gridlines p-datatable-sm">
+        <ng-template pTemplate="header">
+            <tr><th style="width: 50px;"></th><th style="width: 60px;">STT</th><th>Mã</th><th>Tên vật tư</th><th>Đơn vị tính</th></tr>
+        </ng-template>
+        <ng-template pTemplate="body" let-vattu let-i="rowIndex">
+            <tr>
+                <td><p-checkbox [(ngModel)]="vattu.checked" [binary]="true" [disabled]="vattu.disabled" (onChange)="toggle(vattu)"></p-checkbox></td>
+                <td>{{first + i + 1}}</td><td>{{vattu.Ma}}</td><td>{{vattu.Ten}}</td><td>{{vattu.DonViTinh}}</td>
+            </tr>
+        </ng-template>
+        <ng-template pTemplate="emptymessage"><tr><td colspan="5" class="text-center">Không có vật tư</td></tr></ng-template>
+    </p-table>
+    <p-paginator [first]="first" [rows]="pageSize" [totalRecords]="totalRecords" (onPageChange)="changePage($event)"></p-paginator>
+    <div>Đã chọn: {{selected.size}}</div>
+</div>

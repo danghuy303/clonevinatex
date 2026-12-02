@@ -1,173 +1,179 @@
-<div class="content bg-white p-p-3">
-  <!-- Header & Filters container -->
-  <div class="p-d-flex p-ai-center p-jc-between p-mb-3 flex-column flex-md-row">
-    <div>
-      <h4 style="color:#1f2779" class="m-0 font-weight-bold">Tổng hợp chi phí sửa chữa</h4>
-    </div>
-
-    <div class="p-d-flex flex-column flex-lg-row p-pl-0 align-items-md-center">
-      <div class="p-d-flex flex-column flex-md-row mb-md-2 mb-lg-0">
-        <div class="p-mr-2">
-          <app-select-bo-phan [(ngModel)]="filter.IdBoPhanSuDung" (onChange)="getDataBaoCao()" [options]="PhanXuong"
-            placeholder="Chọn bộ phận sử dụng"></app-select-bo-phan>
-        </div>
-
-        <div class="p-mr-2">
-          <p-dropdown [filter]="true" placeholder="Chọn loại thời gian" [options]="LoaiThoiGian"
-            styleClass="p-inputtext-sm" [(ngModel)]="filter.LoaiThoiGian" (onChange)="getDataBaoCao()"></p-dropdown>
-        </div>
-
-        <div class="p-mr-2" *ngIf="filter.LoaiThoiGian === 0">
-          <p-calendar dateFormat="dd/mm/yy" inputStyleClass="p-inputtext-sm" [monthNavigator]="true"
-            [yearNavigator]="true" [yearRange]="yearRange" [showIcon]="true" [(ngModel)]="filter.TuNgay" [locale]="lang"
-            (onSelect)="getDataBaoCao()" inputId="icon" placeholder="Từ ngày">
-          </p-calendar>
-        </div>
-
-        <div class="p-mr-2" *ngIf="filter.LoaiThoiGian === 0">
-          <p-calendar dateFormat="dd/mm/yy" inputStyleClass="p-inputtext-sm" [monthNavigator]="true"
-            [yearNavigator]="true" [yearRange]="yearRange" [showIcon]="true" [(ngModel)]="filter.DenNgay"
-            [minDate]="filter.TuNgay" [locale]="lang" (onSelect)="getDataBaoCao()" inputId="icon"
-            placeholder="Đến ngày">
-          </p-calendar>
-        </div>
-
-        <div class="p-mr-2" *ngIf="filter.LoaiThoiGian === 3">
-          <p-dropdown [filter]="true" [options]="listNam" [(ngModel)]="filter.nam" placeholder="Chọn năm"
-            styleClass="p-inputtext-sm" (onChange)="getDataBaoCao()"></p-dropdown>
-        </div>
-      </div>
+<div class="content bg-white p-p-3 repair-report">
+  <div class="p-d-flex p-ai-center p-jc-between p-flex-wrap p-mb-3">
+    <h4 class="report-title p-mb-2">Theo dõi kết quả sửa chữa</h4>
+    <div class="p-d-flex p-mb-2">
+      <button pButton pRipple type="button" [label]="allCollapsed ? 'Mở rộng tất cả' : 'Thu gọn tất cả'"
+        [icon]="allCollapsed ? 'pi pi-angle-double-down' : 'pi pi-angle-double-up'"
+        class="p-button-sm p-button-outlined p-mr-2" [disabled]="!roots.length || loading"
+        (click)="toggleAll()"></button>
+      <button pButton pRipple type="button" [label]="exporting ? 'Đang xuất...' : 'Xuất báo cáo'"
+        icon="pi pi-file-excel" pTooltip="Xuất toàn bộ loại chi phí theo khoảng ngày và xe máy đã chọn"
+        class="p-button-sm" [disabled]="exporting || loading" (click)="exportExcel()"></button>
     </div>
   </div>
 
-  <!-- Table Container -->
-  <div class="p-mt-3">
-    <p-table [value]="filteredItems" styleClass="p-datatable-sm wrap-text p-datatable-striped p-datatable-gridlines">
+  <div class="repair-filters p-fluid p-mb-3">
+    <div class="repair-filter-date">
+      <label for="repair-from">Từ ngày</label>
+      <p-calendar inputId="repair-from" dateFormat="dd/mm/yy" [locale]="lang" [showIcon]="true" [monthNavigator]="true"
+        [yearNavigator]="true" [yearRange]="yearRange" appendTo="body" inputStyleClass="p-inputtext-sm"
+        [(ngModel)]="filter.TuNgay" (ngModelChange)="onFilterChange()"></p-calendar>
+    </div>
+    <div class="repair-filter-date">
+      <label for="repair-to">Đến ngày</label>
+      <p-calendar inputId="repair-to" dateFormat="dd/mm/yy" [locale]="lang" [showIcon]="true" [monthNavigator]="true"
+        [yearNavigator]="true" [yearRange]="yearRange" appendTo="body" [minDate]="filter.TuNgay"
+        inputStyleClass="p-inputtext-sm" [(ngModel)]="filter.DenNgay" (ngModelChange)="onFilterChange()"></p-calendar>
+    </div>
+    <div class="repair-filter-assets">
+      <label for="repair-assets">Xe máy</label>
+      <p-multiSelect inputId="repair-assets" [options]="listTaiSan" [(ngModel)]="filter.listIdTaiSan"
+        defaultLabel="Tất cả xe máy" [filter]="true" selectedItemsLabel="Đã chọn {0} xe máy" [maxSelectedLabels]="1"
+        appendTo="body" styleClass="p-inputtext-sm" (onChange)="onFilterChange()"></p-multiSelect>
+    </div>
+    <div class="repair-filter-type">
+      <label for="repair-cost-type">Loại chi phí</label>
+      <p-dropdown inputId="repair-cost-type" [options]="costOptions" [(ngModel)]="costType" styleClass="p-inputtext-sm"
+        (onChange)="onFilterChange()" appendTo="body"></p-dropdown>
+    </div>
+    <div class="repair-filter-search">
+      <label for="repair-keyword">Tìm kiếm</label>
+      <input id="repair-keyword" pInputText class="p-inputtext-sm" placeholder="Số phiếu, vật tư..."
+        [(ngModel)]="keyword" (ngModelChange)="onKeywordChange()" (keyup.enter)="onFilterChange()">
+    </div>
+    <div class="repair-filter-submit">
+      <button pButton pRipple type="button" icon="pi pi-search" class="p-button-sm" aria-label="Xem báo cáo"
+        pTooltip="Xem báo cáo" tooltipPosition="top" [disabled]="loading" (click)="onFilterChange()"></button>
+    </div>
+  </div>
+
+  <div class="repair-summary p-mb-3" aria-live="polite">
+    <div class="repair-summary-card">
+      <div class="text-muted">Tổng chi phí sửa chữa (đã gồm VAT)</div>
+      <div class="repair-summary-value">{{summary.total | number:'1.0-2'}}</div>
+      <small class="text-muted">{{summary.receipts | number}} phiếu · {{summary.assets | number}} xe máy</small>
+    </div>
+    <div class="repair-summary-card" *ngFor="let category of categories">
+      <div class="text-muted">{{category.label}}</div>
+      <div class="repair-summary-value">{{category.total | number:'1.0-2'}}</div>
+      <small class="text-muted">{{category.percent | number:'1.0-2'}}% tổng chi phí</small>
+    </div>
+  </div>
+
+  <div *ngIf="errorMessage" class="alert alert-danger" role="alert">{{errorMessage}}</div>
+  <div class="report-table">
+    <p-table [value]="visibleRows" [loading]="loading" [rowTrackBy]="trackRow"
+      styleClass="p-datatable-sm p-datatable-gridlines wrap-text">
+      <ng-template pTemplate="colgroup">
+        <colgroup>
+          <col style="width:50px">
+          <col style="width:290px">
+          <col style="width:110px">
+          <col style="width:300px">
+          <col style="width:75px">
+          <col style="width:75px">
+          <col style="width:120px">
+          <col style="width:130px">
+          <col style="width:65px">
+          <col style="width:120px">
+          <col style="width:130px">
+          <col style="width:190px">
+        </colgroup>
+      </ng-template>
       <ng-template pTemplate="header">
         <tr>
-          <th class="text-center" rowspan="2" style="width: 60px;">TT</th>
-          <th class="text-center" rowspan="2">Tên phương tiện</th>
-          <th class="text-center" rowspan="2" style="width: 120px;">Mã</th>
-          <th class="text-center" rowspan="2" style="width: 160px;">Kiểu chuyên dùng</th>
-          <th class="text-center" rowspan="2" style="width: 160px;">Người sử dụng</th>
-          <th class="text-center" colspan="5">Chi phí sửa chữa</th>
-          <th class="text-center" rowspan="2" style="width: 200px;">Ghi chú</th>
+          <th class="text-center">TT</th>
+          <th class="text-center">Đơn vị - Căn cứ - Tên xe máy</th>
+          <th class="text-center">Km, giờ máy khi sửa chữa</th>
+          <th class="text-center">Người SD, Chi tiết hàng hoá, dịch vụ</th>
+          <th class="text-center">ĐVT</th>
+          <th class="text-center">SL</th>
+          <th class="text-center">Đơn giá</th>
+          <th class="text-center">Thành tiền</th>
+          <th class="text-center">VAT %</th>
+          <th class="text-center">Tiền VAT</th>
+          <th class="text-center">Tổng cộng</th>
+          <th class="text-center">Ghi chú</th>
         </tr>
+        <tr class="report-column-index">
+          <th>1</th>
+          <th>2</th>
+          <th>3</th>
+          <th>4</th>
+          <th>5</th>
+          <th>6</th>
+          <th>7</th>
+          <th>8=6×7</th>
+          <th>9</th>
+          <th>10=8×9/100</th>
+          <th>11=8+10</th>
+          <th>12</th>
+        </tr>
+      </ng-template>
+      <ng-template pTemplate="body" let-row>
+        <tr [class.report-unit]="row.level === 0" [class.report-asset]="row.level === 1"
+          [class.report-receipt]="row.level === 2" [class.font-weight-bold]="row.level < 4">
+          <td class="text-center">{{row.ordinal}}</td>
+          <td [attr.colspan]="row.level === 0 || row.level === 3 ? 6 : 1">
+            <div *ngIf="row.level < 4" class="report-node" [style.padding-left.px]="row.depth * 12">
+              <button type="button" class="report-toggle" [attr.aria-expanded]="!collapsed.has(row.key)"
+                [attr.aria-label]="(collapsed.has(row.key) ? 'Mở rộng ' : 'Thu gọn ') + row.label"
+                (click)="toggle(row)">
+                <i [class]="collapsed.has(row.key) ? 'pi pi-chevron-right' : 'pi pi-chevron-down'"></i>
+              </button>
+              <div>
+                <button
+                  *ngIf="row.level === 2 && row.details.receiptId && row.details.receiptType === 'XULYSUCO'; else rowLabel"
+                  type="button" class="report-receipt-link" (click)="openReceipt(row)">{{row.label}}</button>
+                <ng-template #rowLabel><span>{{row.label}}</span></ng-template>
+                <small *ngIf="row.level === 2 && row.details.date" class="text-muted"> · {{row.details.date |
+                  date:'dd/MM/yyyy'}}</small>
+                <small *ngIf="row.level === 3" class="text-muted p-ml-2">{{row.count}} dòng</small>
+              </div>
+            </div>
+          </td>
+          <ng-container *ngIf="row.level !== 0 && row.level !== 3">
+            <td>{{row.level < 3 ? row.details.km : '' }}</td>
+            <td>
+              <ng-container [ngSwitch]="row.level">
+                <span *ngSwitchCase="1">{{row.details.user}}</span>
+                <div *ngSwitchCase="2">
+                  <div>{{row.details.description}}</div>
+                  <small *ngIf="row.details.executor">Người thực hiện: {{row.details.executor}}</small>
+                  <div class="text-muted">{{row.details.cause}}</div>
+                </div>
+                <span *ngSwitchCase="4">{{row.label || '(Chưa có tên)'}}</span>
+              </ng-container>
+            </td>
+            <td class="text-center">{{row.level === 4 ? row.details.uom : ''}}</td>
+            <td class="text-right"><span *ngIf="row.level === 4">{{row.details.quantity | number:'1.0-3'}}</span></td>
+            <td class="text-right"><span *ngIf="row.level === 4">{{row.details.price | number:'1.0-2'}}</span></td>
+          </ng-container>
+          <td class="text-right">{{row.amount | number:'1.0-2'}}</td>
+          <td class="text-right"><span *ngIf="row.level === 4">{{row.details.vat | number:'1.0-2'}}</span></td>
+          <td class="text-right">{{row.tax | number:'1.0-2'}}</td>
+          <td class="text-right">{{row.total | number:'1.0-2'}}</td>
+          <td>{{row.level === 4 ? row.details.note : ''}}</td>
+        </tr>
+      </ng-template>
+      <ng-template pTemplate="emptymessage">
         <tr>
-          <th class="text-center" style="width: 110px;">Vật tư</th>
-          <th class="text-center" style="width: 110px;">Nhiên liệu</th>
-          <th class="text-center" style="width: 110px;">Nhân công</th>
-          <th class="text-center" style="width: 110px;">Chi phí khác</th>
-          <!-- <th class="text-center" style="width: 100px;">VAT</th> -->
-          <th class="text-center" style="width: 120px;">Cộng</th>
-        </tr>
-        <!-- Filtering Row -->
-        <!-- <tr>
-          <th>
-            <span class="p-input-icon-left w-100">
-              <i class="pi pi-search"></i>
-              <input pInputText type="text" placeholder="Tìm..." class="p-inputtext-sm w-100" [(ngModel)]="filterTable.TT" (input)="filterData()" />
-            </span>
-          </th>
-          <th>
-            <span class="p-input-icon-left w-100">
-              <i class="pi pi-search"></i>
-              <input pInputText type="text" placeholder="Tìm kiếm..." class="p-inputtext-sm w-100" [(ngModel)]="filterTable.TenPhuongTien" (input)="filterData()" />
-            </span>
-          </th>
-          <th>
-            <span class="p-input-icon-left w-100">
-              <i class="pi pi-search"></i>
-              <input pInputText type="text" placeholder="Tìm kiếm..." class="p-inputtext-sm w-100" [(ngModel)]="filterTable.BienSo" (input)="filterData()" />
-            </span>
-          </th>
-          <th>
-            <span class="p-input-icon-left w-100">
-              <i class="pi pi-search"></i>
-              <input pInputText type="text" placeholder="Tìm kiếm..." class="p-inputtext-sm w-100" [(ngModel)]="filterTable.KieuChuyenDung" (input)="filterData()" />
-            </span>
-          </th>
-          <th>
-            <span class="p-input-icon-left w-100">
-              <i class="pi pi-search"></i>
-              <input pInputText type="text" placeholder="Tìm kiếm..." class="p-inputtext-sm w-100" [(ngModel)]="filterTable.NguoiSuDung" (input)="filterData()" />
-            </span>
-          </th>
-          <th>
-            <span class="p-input-icon-left w-100">
-              <i class="pi pi-search"></i>
-              <input pInputText type="text" placeholder="Tìm kiếm..." class="p-inputtext-sm w-100" [(ngModel)]="filterTable.VatTu" (input)="filterData()" />
-            </span>
-          </th>
-          <th>
-            <span class="p-input-icon-left w-100">
-              <i class="pi pi-search"></i>
-              <input pInputText type="text" placeholder="Tìm kiếm..." class="p-inputtext-sm w-100" [(ngModel)]="filterTable.NhienLieu" (input)="filterData()" />
-            </span>
-          </th>
-          <th>
-            <span class="p-input-icon-left w-100">
-              <i class="pi pi-search"></i>
-              <input pInputText type="text" placeholder="Tìm kiếm..." class="p-inputtext-sm w-100" [(ngModel)]="filterTable.NhanCong" (input)="filterData()" />
-            </span>
-          </th>
-          <th>
-            <span class="p-input-icon-left w-100">
-              <i class="pi pi-search"></i>
-              <input pInputText type="text" placeholder="Tìm kiếm..." class="p-inputtext-sm w-100" [(ngModel)]="filterTable.VAT" (input)="filterData()" />
-            </span>
-          </th>
-          <th>
-            <span class="p-input-icon-left w-100">
-              <i class="pi pi-search"></i>
-              <input pInputText type="text" placeholder="Tìm kiếm..." class="p-inputtext-sm w-100" [(ngModel)]="filterTable.Cong" (input)="filterData()" />
-            </span>
-          </th>
-          <th>
-            <span class="p-input-icon-left w-100">
-              <i class="pi pi-search"></i>
-              <input pInputText type="text" placeholder="Tìm kiếm..." class="p-inputtext-sm w-100" [(ngModel)]="filterTable.GhiChu" (input)="filterData()" />
-            </span>
-          </th>
-        </tr> -->
-      </ng-template>
-      <ng-template pTemplate="body" let-item let-i="rowIndex">
-        <tr
-          [ngClass]="{'font-weight-bold': isGroup(item) || isTongCong(item), 'bg-light-blue': isGroup(item), 'bg-light-gray': isTongCong(item)}">
-          <td class="text-center">{{(20 * (paging.CurrentPage -
-            1) + i + 1) }}</td>
-          <td [ngStyle]="{'padding-left': isGroup(item) ? '10px' : '25px'}">{{item.TenPhuongTien}}</td>
-          <td class="text-center">{{item.MaPhuongTien}}</td>
-          <td>{{item.KieuChuyenDung}}</td>
-          <td>{{item.NguoiVanHanh || item.NguoiSuDung}}</td>
-          <td class="text-right">
-            <span *ngIf="item.VatTu !== null && item.VatTu !== undefined">{{item.VatTu | number}}</span>
-          </td>
-          <td class="text-right">
-            <span *ngIf="item.NhienLieu !== null && item.NhienLieu !== undefined">{{item.NhienLieu | number}}</span>
-          </td>
-          <td class="text-right">
-            <span *ngIf="item.NhanCong !== null && item.NhanCong !== undefined">{{item.NhanCong | number}}</span>
-          </td>
-          <td class="text-right">
-            <span *ngIf="item.ChiPhiKhac !== null && item.ChiPhiKhac !== undefined">{{item.ChiPhiKhac | number}}</span>
-          </td>
-          <!-- <td class="text-right">
-            <span *ngIf="item.VAT !== null && item.VAT !== undefined">{{item.VAT | number}}</span>
-          </td> -->
-          <td class="text-right">
-            <span *ngIf="item.Cong !== null && item.Cong !== undefined">{{item.Cong | number}}</span>
-          </td>
-          <td>{{item.GhiChu}}</td>
+          <td colspan="12" class="text-center p-p-4">Không có dữ liệu trong khoảng thời gian đã chọn</td>
         </tr>
       </ng-template>
-      <ng-template pTemplate="summary">
-        <div class="p-d-flex p-ai-center p-jc-between">
-          Tổng số bản ghi {{paging.TotalCount | number}}.
-          <p-paginator #paginator [totalRecords]="paging.TotalCount" [rows]="20"
-            (onPageChange)="changePage($event)"></p-paginator>
-        </div>
+      <ng-template pTemplate="footer">
+        <tr>
+          <td colspan="7">Tổng cộng</td>
+          <td class="text-right">{{summary.amount | number:'1.0-2'}}</td>
+          <td></td>
+          <td class="text-right">{{summary.tax | number:'1.0-2'}}</td>
+          <td class="text-right">{{summary.total | number:'1.0-2'}}</td>
+          <td></td>
+        </tr>
       </ng-template>
     </p-table>
+  </div>
+  <div class="p-d-flex p-jc-between p-flex-wrap text-muted p-mt-2">
+    <span>Tổng số: {{summary.receipts | number}} phiếu sửa chữa</span>
   </div>
 </div>

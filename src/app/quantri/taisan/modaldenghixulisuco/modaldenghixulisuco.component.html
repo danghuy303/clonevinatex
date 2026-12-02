@@ -90,6 +90,15 @@
                 <textarea pInputTextarea [rows]="1" class="p-inputtext-sm" [(ngModel)]="item.NguyenNhan"></textarea>
             </div>
         </div>
+        <div class="p-col-12 p-lg-4 p-p-3 d-flex flex-column flex-xl-row">
+            <label for="km-gio-may-khi-sc" class="p-col-12 p-xl-4 p-p-0 my-auto">Km, giờ máy khi SC:</label>
+            <div class="p-col-12 p-xl-8 p-p-0">
+                <p-inputNumber inputId="km-gio-may-khi-sc" mode="decimal" locale="vi-VN"
+                    [minFractionDigits]="0" [maxFractionDigits]="3" inputStyleClass="p-inputtext-sm"
+                    [(ngModel)]="item.Km_GioMay">
+                </p-inputNumber>
+            </div>
+        </div>
 
         <!-- <div *ngIf="checkbutton.KhoiTao" class="p-col-12 p-lg-4 p-p-3 d-flex flex-column flex-xl-row">
             <label class="p-col-12 p-xl-2 p-p-0 my-auto">Phương án xử lý:</label>
@@ -264,10 +273,10 @@
         <p-tabPanel header="Vật tư">
             <!-- <button pButton pRipple type="button" label="Chọn vật tư" class="p-mr-2 p-button-sm"
                 (click)="ChontVatTu()"></button> -->
-            <button *ngIf="item?.listVatTu?.length && item?.isDoiBaoDuong && !isDeXuat" pButton pRipple type="button"
+            <button *ngIf="listVatTu.length && item?.isDoiBaoDuong && !isDeXuat" pButton pRipple type="button"
                 label="Đề xuất cấp vật tư" class="p-mr-2 p-button-sm" (click)="DeXuatVatTu()"></button>
             <div class="p-pt-2">
-                <p-table [value]="item.listVatTu"
+                <p-table [value]="listVatTu"
                     styleClass="p-datatable-customers p-datatable-gridlines p-datatable-sm">
                     <ng-template pTemplate="colgroup">
                         <colgroup>
@@ -305,15 +314,15 @@
                             </td>
                             <!-- <td class="text-center">Cái</td> -->
                             <td>
-                                <p-inputNumber [minFractionDigits]="0" [maxFractionDigits]="2" mode="decimal" locale="en-EN" [(ngModel)]="baoduong.SoLuong">
+                                <p-inputNumber [minFractionDigits]="0" [maxFractionDigits]="2" mode="decimal" locale="en-EN" [(ngModel)]="baoduong.SoLuong" (ngModelChange)="syncVatTuToTaiSan()">
                                 </p-inputNumber>
                             </td>
                             <td class="text-center">
-                                <p-inputNumber [minFractionDigits]="0" locale="en-EN" [(ngModel)]="baoduong.DonGia">
+                                <p-inputNumber [minFractionDigits]="0" locale="en-EN" [(ngModel)]="baoduong.DonGia" (ngModelChange)="syncVatTuToTaiSan()">
                                 </p-inputNumber>
                             </td>
                             <td class="text-center">
-                                <p-inputNumber [minFractionDigits]="0" locale="en-EN" [(ngModel)]="baoduong.VAT">
+                                <p-inputNumber [minFractionDigits]="0" locale="en-EN" [(ngModel)]="baoduong.VAT" (ngModelChange)="syncVatTuToTaiSan()">
                                 </p-inputNumber>
                             </td>
 

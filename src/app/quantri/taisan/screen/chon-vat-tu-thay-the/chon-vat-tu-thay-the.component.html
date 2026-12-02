@@ -55,4 +55,48 @@
             </ng-template>
         </p-table>
     </div>
+    <div class="p-pt-3"><h6>Vật tư khác</h6>
+        <p-table [value]="listVatTuKhac" styleClass="p-datatable-customers p-datatable-gridlines p-datatable-sm">
+            <ng-template pTemplate="colgroup">
+                <colgroup>
+                    <col style="width: 50px;">
+                    <col>
+                    <!-- <col style="width: 100px;"> -->
+                    <col style="width: 150px;">
+                    <col style="width: 50px;">
+                </colgroup>
+            </ng-template>
+            <ng-template pTemplate="header">
+                <tr>
+                    <th class="text-center">
+                        STT
+                    </th>
+                    <th class="text-center">Nội dung</th>
+                    <!-- <th class="text-center">ĐVT</th> -->
+                    <th class="text-center">Số lượng</th>
+                    <th class="text-center">
+                        <p-button icon="pi pi-plus" pTooltip="Thêm" tooltipPosition="top" (click)="ThemVatTuKhac()"></p-button>
+                    </th>
+                </tr>
+            </ng-template>
+            <ng-template pTemplate="body" let-baoduong let-i="rowIndex">
+                <tr>
+                    <td class="text-center">{{i + 1}}</td>
+                    <td>
+                        {{baoduong.TenTaiSan || baoduong.TenVatTu || baoduong.Ten}}
+                    </td>
+                    <!-- <td class="text-center">Cái</td> -->
+                    <td>
+                        <p-inputNumber [minFractionDigits]="0" locale="en-EN" [(ngModel)]="baoduong.SoLuong">
+                        </p-inputNumber>
+                    </td>
+                    <td>
+                        <button pButton pRipple icon="pi pi-trash"
+                            class="p-button-sm p-button-rounded p-button-secondary p-button-text p-mr-2"
+                            (click)="listVatTuKhac.splice(i, 1)" pTooltip="Xóa" showDelay="1000" tooltipPosition="bottom"></button>
+                    </td>
+                </tr>
+            </ng-template>
+        </p-table>
+    </div>
 </div>

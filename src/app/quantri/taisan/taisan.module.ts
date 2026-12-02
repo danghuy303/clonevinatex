@@ -195,6 +195,7 @@ import { LoaiCongViecBaoDuongComponent } from './danhmuc/loai-cong-viec-bao-duon
 import { LoaiCongViecBaoDuongModalComponent } from './modal/loai-cong-viec-bao-duong-modal/loai-cong-viec-bao-duong-modal.component';
 import { AccordionModule } from 'primeng/accordion';
 import { BaoDuongPopupComponent } from './modal/bao-duong-popup/bao-duong-popup.component';
+import { ChonVatTuKhacComponent } from './screen/chon-vat-tu-thay-the/chon-vat-tu-khac.component';
 import { ChonVatTuThayTheComponent } from './screen/chon-vat-tu-thay-the/chon-vat-tu-thay-the.component';
 import { XuatKhoVatTuComponent } from './modal/xuat-kho-vat-tu/xuat-kho-vat-tu.component';
 import { XuatKhoVatTuDanhSachComponent } from './xuat-kho-vat-tu-danh-sach/xuat-kho-vat-tu-danh-sach.component';
@@ -400,6 +401,7 @@ import { DanhSachTheoNhomMayComponent } from './screenLichXich/danh-sach-theo-nh
     LoaiCongViecBaoDuongModalComponent,
     BaoDuongPopupComponent,
     ChonVatTuThayTheComponent,
+    ChonVatTuKhacComponent,
     XuatKhoVatTuComponent,
     XuatKhoVatTuDanhSachComponent,
     ChonVatTuPopupComponent,

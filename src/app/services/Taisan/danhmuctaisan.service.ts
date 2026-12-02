@@ -11,6 +11,10 @@ export class DanhmuctaisanService {
 
   constructor(private http: HttpClient, public store: StoreService) { }
 
+  GetListdmVatTu(data: { IdDuAn: number; CurrentPage?: number; PageSize?: number; Keyword?: string }) {
+    return this.http.post(`${API.CungUng}DanhMuc/GetListdmVatTu`, data, httpOptions);
+  }
+
   DanhMucTinhTrangTaiSan() {
     let url = API.TaiSan
     return {

@@ -164,6 +164,15 @@
                             </p-calendar>
                         </div>
                     </div>
+                    <div class="p-col-12 p-lg-6 p-p-3 d-flex flex-column flex-xl-row">
+                        <label for="bao-duong-km-gio-may-khi-sc" class="p-col-12 p-xl-2 p-p-0 my-auto">Km, giờ máy khi SC:</label>
+                        <div class="p-col-12 p-xl-10 p-p-0">
+                            <p-inputNumber inputId="bao-duong-km-gio-may-khi-sc" mode="decimal" locale="vi-VN"
+                                [minFractionDigits]="0" [maxFractionDigits]="3" inputStyleClass="p-inputtext-sm"
+                                [(ngModel)]="item.Km_GioMay">
+                            </p-inputNumber>
+                        </div>
+                    </div>
                 </div>
             </p-tabPanel>
             <p-tabPanel header="Bảo dưỡng">
